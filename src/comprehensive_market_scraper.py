@@ -4,6 +4,8 @@ Comprehensive American Market Ownership Scraper
 Dynamically fetches full S&P 500 and processes 500+ companies for complete market analysis.
 """
 
+import os
+import sys
 import time
 import requests
 import pandas as pd
@@ -16,28 +18,30 @@ class ComprehensiveMarketScraper:
     
     def __init__(self):
         self.session = requests.Session()
-        self.session.headers.update({
-            'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36'
-        })
+        # SEC's fair-access policy asks automated clients to identify themselves.
+        user_agent = os.environ.get("SEC_USER_AGENT")
+        if not user_agent:
+            sys.exit('Set SEC_USER_AGENT, e.g. export SEC_USER_AGENT="Your Name you@example.com"')
+        self.session.headers.update({'User-Agent': user_agent})
         
     def scrape_full_market(self, target_companies: int = 500) -> pd.DataFrame:
         """Scrape ownership data from comprehensive market coverage"""
         
-        print(f"🚀 COMPREHENSIVE AMERICAN MARKET OWNERSHIP SCRAPER")
-        print(f"📊 Target: {target_companies} companies (Full S&P 500 + Major Companies)")
+        print(f"COMPREHENSIVE AMERICAN MARKET OWNERSHIP SCRAPER")
+        print(f"Target: {target_companies} companies (Full S&P 500 + Major Companies)")
         print(f"⏱️  Expected time: {target_companies * 15} seconds ({target_companies * 0.25:.1f} minutes)")
-        print(f"🎯 This will provide complete institutional ownership analysis across American markets\n")
+        print(f"This will provide complete institutional ownership analysis across American markets\n")
         
         start_time = time.time()
         
         # Step 1: Get comprehensive company list
-        print("📋 Loading comprehensive American market companies...")
+        print("Loading comprehensive American market companies...")
         companies = self._get_comprehensive_companies()
         
         if target_companies > 0 and target_companies < len(companies):
             companies = companies[:target_companies]
         
-        print(f"✅ Loaded {len(companies)} companies for processing\n")
+        print(f"Loaded {len(companies)} companies for processing\n")
         
         # Step 2: Process all companies with optimized progress tracking
         all_ownership_data = []
@@ -54,10 +58,10 @@ class ComprehensiveMarketScraper:
             if holders:
                 all_ownership_data.extend(holders)
                 successful_companies += 1
-                print(f"✅ Found {len(holders)} institutional holders in {company_time:.1f}s")
+                print(f"Found {len(holders)} institutional holders in {company_time:.1f}s")
             else:
                 failed_companies += 1
-                print(f"⚠️  No institutional data found in {company_time:.1f}s")
+                print(f"No institutional data found in {company_time:.1f}s")
             
             # Enhanced progress tracking for large scale
             if i % 50 == 0 or i <= 10:
@@ -65,7 +69,7 @@ class ComprehensiveMarketScraper:
                 rate = i / elapsed if elapsed > 0 else 0
                 remaining_time = (len(companies) - i) / rate if rate > 0 else 0
                 
-                print(f"\n📊 MAJOR PROGRESS CHECKPOINT:")
+                print(f"\nMAJOR PROGRESS CHECKPOINT:")
                 print(f"   Processed: {i}/{len(companies)} companies ({i/len(companies)*100:.1f}%)")
                 print(f"   Success rate: {successful_companies}/{i} ({successful_companies/i*100:.1f}%)")
                 print(f"   Current rate: {rate*60:.1f} companies/min")
@@ -77,7 +81,7 @@ class ComprehensiveMarketScraper:
                 elapsed = time.time() - start_time
                 rate = i / elapsed if elapsed > 0 else 0
                 remaining_time = (len(companies) - i) / rate if rate > 0 else 0
-                print(f"📈 Progress: {i}/{len(companies)} ({i/len(companies)*100:.1f}%) - ETA: {remaining_time/60:.1f} min\n")
+                print(f"Progress: {i}/{len(companies)} ({i/len(companies)*100:.1f}%) - ETA: {remaining_time/60:.1f} min\n")
             
             # Rate limiting to respect SEC guidelines
             time.sleep(0.1)  # Faster rate for large scale
@@ -88,9 +92,9 @@ class ComprehensiveMarketScraper:
         if all_ownership_data:
             df = pd.DataFrame(all_ownership_data)
             
-            print(f"\n🎉 COMPREHENSIVE MARKET ANALYSIS COMPLETE!")
+            print(f"\nCOMPREHENSIVE MARKET ANALYSIS COMPLETE!")
             print(f"⏱️  Total processing time: {total_time/60:.1f} minutes ({total_time/3600:.1f} hours)")
-            print(f"📊 Final Results:")
+            print(f"Final Results:")
             print(f"   Total ownership records: {len(df)}")
             print(f"   Companies successfully processed: {successful_companies}")
             print(f"   Companies with no data: {failed_companies}")
@@ -99,7 +103,7 @@ class ComprehensiveMarketScraper:
             
             return df
         else:
-            print(f"❌ No ownership data collected in {total_time/60:.1f} minutes")
+            print(f"No ownership data collected in {total_time/60:.1f} minutes")
             return pd.DataFrame()
     
     def _get_comprehensive_companies(self) -> List[tuple]:
@@ -107,7 +111,7 @@ class ComprehensiveMarketScraper:
         
         # Try to fetch live S&P 500 list
         try:
-            print("📡 Fetching live S&P 500 companies from Wikipedia...")
+            print("Fetching live S&P 500 companies from Wikipedia...")
             url = "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies"
             response = self.session.get(url, timeout=20)
             response.raise_for_status()
@@ -129,18 +133,18 @@ class ComprehensiveMarketScraper:
                 except Exception:
                     continue
             
-            print(f"✅ Successfully loaded {len(companies)} S&P 500 companies dynamically!")
+            print(f"Successfully loaded {len(companies)} S&P 500 companies dynamically!")
             
             # Add additional major companies for broader coverage
             additional_companies = self._get_additional_major_companies()
             companies.extend(additional_companies)
             
-            print(f"✅ Total companies for comprehensive analysis: {len(companies)}")
+            print(f"Total companies for comprehensive analysis: {len(companies)}")
             return companies
             
         except Exception as e:
-            print(f"⚠️  Failed to fetch live S&P 500: {e}")
-            print("📋 Using comprehensive backup company list...")
+            print(f"Failed to fetch live S&P 500: {e}")
+            print("Using comprehensive backup company list...")
             return self._get_backup_comprehensive_list()
     
     def _get_additional_major_companies(self) -> List[tuple]:
@@ -491,7 +495,7 @@ def main():
     scraper = ComprehensiveMarketScraper()
     
     print("="*80)
-    print("🏛️  COMPREHENSIVE AMERICAN MARKET INSTITUTIONAL OWNERSHIP ANALYSIS")
+    print("S&P 500 proxy statements: which large asset managers are named")
     print("="*80)
     
     # Run comprehensive market scraping
@@ -500,25 +504,25 @@ def main():
     if not df.empty:
         # Save comprehensive results
         timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-        filename = f"comprehensive_market_ownership_{timestamp}.csv"
+        filename = os.path.join("results", f"proxy_mentions_{timestamp}.csv")
         df.to_csv(filename, index=False)
         
-        print(f"\n💾 COMPREHENSIVE DATA SAVED TO: {filename}")
+        print(f"\nSaved to {filename}")
         
         # Generate comprehensive analysis
-        print(f"\n🔍 COMPREHENSIVE MARKET ANALYSIS:")
+        print(f"\nSummary")
         
         # Institutional dominance analysis
         holder_presence = df['holder_name'].value_counts()
         total_companies = df['ticker'].nunique()
         
-        print(f"\n🏛️  INSTITUTIONAL MARKET DOMINANCE:")
+        print(f"\nShare of proxy statements naming each institution:")
         for holder, count in holder_presence.head(10).items():
             percentage = (count / total_companies) * 100
             print(f"   {holder}: {count}/{total_companies} companies ({percentage:.1f}%)")
         
         # Market concentration insights
-        print(f"\n📊 MARKET CONCENTRATION METRICS:")
+        print(f"\nDataset:")
         print(f"   Total institutional ownership records: {len(df)}")
         print(f"   Companies with institutional data: {total_companies}")
         print(f"   Unique institutional holders: {df['holder_name'].nunique()}")
@@ -527,20 +531,11 @@ def main():
         # Big 2 analysis (Vanguard + BlackRock)
         big2_companies = df[df['holder_name'].isin(['Vanguard Group', 'BlackRock'])]['ticker'].nunique()
         big2_percentage = (big2_companies / total_companies) * 100
-        print(f"   Vanguard + BlackRock combined presence: {big2_companies}/{total_companies} companies ({big2_percentage:.1f}%)")
+        print(f"   Named Vanguard or BlackRock: {big2_companies}/{total_companies} companies ({big2_percentage:.1f}%)")
         
-        # Total shares analysis
-        shares_by_holder = df.groupby('holder_name')['shares'].sum().sort_values(ascending=False)
-        print(f"\n💰 TOTAL SHARES HELD (where data available):")
-        for holder, total_shares in shares_by_holder.head(8).items():
-            if pd.notna(total_shares) and total_shares > 0:
-                print(f"   {holder}: {total_shares:,.0f} shares")
-        
-        print(f"\n🎉 COMPREHENSIVE AMERICAN MARKET ANALYSIS COMPLETE!")
-        print(f"📊 Your data is ready for advanced institutional ownership analysis!")
         
     else:
-        print("❌ No comprehensive data collected")
+        print("No comprehensive data collected")
 
 if __name__ == "__main__":
     main()

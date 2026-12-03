@@ -1,128 +1,45 @@
-# 🏛️ SEC Ownership Scraper
+# sec-ownership-scraper
 
-**Comprehensive analysis of institutional ownership concentration in American stock markets**
+Pulls the latest proxy statement (DEF 14A) for each S&P 500 company from SEC EDGAR and records which large asset managers the filing names alongside a share count. In the September 2025 run, 430 of the 438 proxies parsed (98.2%) named BlackRock or Vanguard, and 354 (80.8%) named both.
 
-[![Python](https://img.shields.io/badge/Python-3.8%2B-blue)](https://python.org)
-[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-[![SEC Compliant](https://img.shields.io/badge/SEC-Compliant-brightgreen)](https://www.sec.gov)
+![Share of proxy statements naming each institution](results/presence.png)
 
-## 🎯 Overview
+| Institution | Proxies naming it (of 438) | Share |
+|---|---|---|
+| BlackRock | 397 | 90.6% |
+| Vanguard Group | 387 | 88.4% |
+| State Street | 100 | 22.8% |
+| T. Rowe Price | 42 | 9.6% |
+| Fidelity | 34 | 7.8% |
+| Capital Group | 33 | 7.5% |
+| JPMorgan | 29 | 6.6% |
 
-This project reveals **unprecedented institutional market dominance** in American stock markets through comprehensive analysis of SEC proxy filings. Our analysis of 438 major companies shows that **BlackRock and Vanguard control positions in 98.2% of major American companies**.
+A proxy statement's beneficial-ownership table lists every holder of 5% or more of the company's stock, so a name there usually means a 5%-plus position. These are mostly index-fund holdings spread across thousands of clients' accounts, and the managers generally vote those shares, so the result bears on voting power. It says nothing about who controls a company.
 
-## 🚨 Key Findings
+## How it works
 
-- **BlackRock:** Present in 397/438 companies (90.6%)
-- **Vanguard Group:** Present in 387/438 companies (88.4%) 
-- **Combined Big 2:** Control positions in 430/438 companies (98.2%)
-- **Market Cap Exposure:** ~$28.7 trillion (88.8% of analyzed market cap)
-- **HHI Index:** 16,821 (extremely concentrated market)
+1. Load the current S&P 500 list from Wikipedia.
+2. Map each ticker to its CIK with SEC's `company_tickers.json` and find its latest DEF 14A in EDGAR's submissions API.
+3. Search the filing text for 15 asset managers by name and record the first share count and percentage within 800 characters of the first match.
 
-## 🚀 Quick Start
+Of the 500 tickers, 438 returned a parseable proxy. The rest had no recent DEF 14A or failed to download.
 
-### Installation
-```bash
-git clone https://github.com/briahnloo/sec-ownership-scraper.git
-cd sec-ownership-scraper
+## Known problem: share counts
+
+Step 3 grabs the nearest number, not the number in the holder's row of the table. For 53 of the 320 companies where both BlackRock and Vanguard were found, the two get the identical share count, which can't be right. The per-holder share counts and percentages in `results/proxy_mentions_2025-09-18.csv` are therefore unreliable, and the analysis here uses presence only.
+
+The fix is to locate the beneficial-ownership table itself and read each holder's row, which would also give real percentages and allow a proper concentration measure per company.
+
+## Run it
+
+```
 pip install -r requirements.txt
-```
-
-### Run Analysis
-```bash
-# Scrape 500 companies (takes ~5 minutes)
-python src/comprehensive_market_scraper.py
-
-# Generate simple charts
-python analysis/simple_charts.py
-
-# View quick summary
+export SEC_USER_AGENT="Your Name you@example.com"   # SEC asks automated clients to identify themselves
+python src/comprehensive_market_scraper.py          # about 500 filings; writes results/proxy_mentions_<timestamp>.csv
 python analysis/quick_summary.py
+python analysis/simple_charts.py                    # writes results/presence.png
 ```
 
-## 📊 Project Structure
+## How this was built
 
-```
-sec-ownership-scraper/
-├── src/                          # Core scraper scripts
-│   ├── comprehensive_market_scraper.py  # Main 500-company scraper
-│   └── scrape_proxy_holders.py         # Original foundation
-├── analysis/                     # Analysis tools
-│   ├── simple_charts.py               # Simple matplotlib visualizations
-│   ├── quick_summary.py               # Results summary
-│   └── market_cap_analysis.py         # Market cap control analysis
-├── results/                      # Generated data and charts
-└── requirements.txt              # Dependencies
-```
-
-## 📈 Core Scripts
-
-### 1. Comprehensive Market Scraper
-```bash
-python src/comprehensive_market_scraper.py
-```
-- Processes 500 S&P 500 companies
-- 5.3 minute runtime, 94.5 companies/minute
-- Generates comprehensive CSV dataset
-- 87.6% success rate
-
-### 2. Simple Visualizations
-```bash
-python analysis/simple_charts.py
-```
-- Creates 4-panel matplotlib charts
-- Shows market dominance clearly
-- Saves PNG files to results/
-
-### 3. Quick Summary
-```bash
-python analysis/quick_summary.py
-```
-- Displays key statistics
-- Shows top institutional holders
-- Market concentration metrics
-
-## 📊 Sample Output
-
-```
-🏛️ INSTITUTIONAL MARKET DOMINANCE:
-   BlackRock: 397/438 companies (90.6%)
-   Vanguard Group: 387/438 companies (88.4%)
-   State Street: 100/438 companies (22.8%)
-   Combined Big 2: 430/438 companies (98.2%)
-
-💰 TOTAL SHARES HELD:
-   Vanguard Group: 23.0 billion shares
-   BlackRock: 20.0 billion shares
-   Combined: 43.1 billion shares
-```
-
-## ⚖️ Legal Compliance
-
-- ✅ **SEC Guidelines:** Proper rate limiting and headers
-- ✅ **Public Data Only:** Official SEC filings
-- ✅ **Research Purpose:** Educational analysis
-- ✅ **No Market Manipulation:** Pure data collection
-
-## 📋 Requirements
-
-```
-requests>=2.31.0
-pandas>=2.0.0
-beautifulsoup4>=4.12.0
-matplotlib>=3.7.0
-lxml>=4.9.0
-```
-
-## 🎯 Key Achievement
-
-**First comprehensive documentation of institutional market dominance:** BlackRock and Vanguard control 98.2% of major American companies, representing unprecedented market concentration in modern financial history.
-
-## ⚠️ Disclaimer
-
-Educational and research purposes only. Not investment advice. Comply with SEC terms of service.
-
----
-
-**Repository:** https://github.com/briahnloo/sec-ownership-scraper  
-**Analysis Date:** September 2025  
-**Market Coverage:** 438 major American public companies
+Parts of this code were written with AI coding assistants and reviewed by me.
